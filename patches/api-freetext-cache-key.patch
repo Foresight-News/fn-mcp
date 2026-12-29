@@ -1,0 +1,14 @@
+diff --git a/Api/ForesightNews.Api/Controllers/V1/EventsController.cs b/Api/ForesightNews.Api/Controllers/V1/EventsController.cs
+--- a/Api/ForesightNews.Api/Controllers/V1/EventsController.cs
++++ b/Api/ForesightNews.Api/Controllers/V1/EventsController.cs
+@@ -284,7 +284,9 @@
+         [HttpGet("freetext/v1/")]
+         public async Task<EventsResponse> SearchByFreetext([FromQuery] RequestFreetext request)
+         {
+-            var key = $"events_freetext_{request.Text}";
++            // Bound the cache key independently of query length, whitespace and encoding.
++            var digest = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(request.Text));
++            var key = $"events_freetext_v2_{System.Convert.ToHexString(digest)}";
+             var response = await cacheSvc.Get<EventsResponse>(key);
+ 
+             if (response == null)
